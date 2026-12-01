@@ -377,7 +377,7 @@ abstract class Connection
                 throw new DatabaseException($this);
             }
         } catch (PDOException $e) {
-            throw new DatabaseException($this);
+            throw new DatabaseException($e);
         }
 
         return $sth;

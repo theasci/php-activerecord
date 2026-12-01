@@ -22,21 +22,13 @@ class DatabaseException extends ActiveRecordException
     public function __construct($adapter_or_string_or_mystery)
     {
         if ($adapter_or_string_or_mystery instanceof Connection) {
-            $error_message = join(",", $adapter_or_string_or_mystery->connection->errorInfo());
-            try {
-                if ($adapter_or_string_or_mystery->last_query) {
-                    $error_message .= "\n Last SQL query: {$adapter_or_string_or_mystery->last_query}";
-                }
-                if ($adapter_or_string_or_mystery->last_values) {
-                    $error_message .=
-                        "\n Last bound parameters: " .
-                        implode(", ", $adapter_or_string_or_mystery->last_values);
-                }
-            } catch (\Exception $e) {
-                // don't throw an error while trying to build our error message :)
-                $error_message .= " (Unable to retrieve last query/parameters)";
-            }
-            parent::__construct($error_message);
+            parent::__construct(
+                join(
+                    ", ",
+                    $adapter_or_string_or_mystery->connection->errorInfo(),
+                ),
+                intval($adapter_or_string_or_mystery->connection->errorCode()),
+            );
         } elseif ($adapter_or_string_or_mystery instanceof \PDOStatement) {
             parent::__construct(
                 implode(", ", $adapter_or_string_or_mystery->errorInfo()),
